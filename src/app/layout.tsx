@@ -58,7 +58,16 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           */}
           <TooltipProvider>
             {children}
-            <Toaster richColors closeButton position="bottom-right" />
+            {/*
+              Lifted on a phone so a toast clears the app's bottom bar rather
+              than landing on top of it.
+            */}
+            <Toaster
+              richColors
+              closeButton
+              position="bottom-right"
+              mobileOffset={{ bottom: "calc(4.5rem + env(safe-area-inset-bottom))" }}
+            />
           </TooltipProvider>
         </ThemeProvider>
         </NextIntlClientProvider>

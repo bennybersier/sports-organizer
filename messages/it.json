@@ -84,7 +84,9 @@
     "auditLog": "Registro attività",
     "settings": "Impostazioni",
     "competitions": "Competizioni",
-    "matches": "Partite"
+    "matches": "Partite",
+    "menu": "Menu",
+    "mobileBar": "Sezioni principali"
   },
   "roles": {
     "OWNER": "Proprietario",

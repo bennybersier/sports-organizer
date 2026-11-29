@@ -84,7 +84,9 @@
     "auditLog": "Audit log",
     "settings": "Settings",
     "competitions": "Competitions",
-    "matches": "Matches"
+    "matches": "Matches",
+    "menu": "Menu",
+    "mobileBar": "Main sections"
   },
   "roles": {
     "OWNER": "Owner",

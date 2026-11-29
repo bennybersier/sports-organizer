@@ -14,6 +14,7 @@ import {
 } from "@/components/layout/app-breadcrumb";
 import { GlobalSearch } from "@/components/layout/global-search";
 import { StaffBanner } from "@/components/layout/staff-banner";
+import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import {
   getAuthContext,
   getCurrentUser,
@@ -115,13 +116,19 @@ export default async function AppLayout({
             leaving a gap at the foot of every page in the app. The safe-area
             inset is the iPhone home indicator, which eats a further 34px.
           */}
+          {/*
+            On a phone the bottom bar covers the last 4rem of the screen, so
+            that much is kept free under the page; the save bar, when it shows,
+            takes the bar's place and needs a little more.
+          */}
           <div
             id="main-content"
             tabIndex={-1}
-            className="min-w-0 flex-1 p-4 has-[[data-save-bar]]:pb-[calc(6rem+env(safe-area-inset-bottom))] md:p-6"
+            className="min-w-0 flex-1 p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] has-[[data-save-bar]]:pb-[calc(6rem+env(safe-area-inset-bottom))] md:p-6"
           >
             {children}
           </div>
+          <MobileBottomNav permissions={[...context.permissions]} />
         </BreadcrumbProvider>
       </SidebarInset>
     </SidebarProvider>
