@@ -60,6 +60,8 @@ export interface PublicMatch {
     theirScore: number | null;
     ourPeriods: number[] | null;
     theirPeriods: number[] | null;
+    /** A YouTube link per period, aligned with the periods; null where none. */
+    periodVideos: (string | null)[] | null;
     outcome: Outcome | null;
   } | null;
 }
@@ -236,7 +238,9 @@ export async function getPublicTeamPage(token: string): Promise<PublicTeamPage |
       eventIds.length > 0
         ? db
             .from("match_results")
-            .select("event_id, state, our_score, their_score, our_periods, their_periods")
+            .select(
+              "event_id, state, our_score, their_score, our_periods, their_periods, period_videos",
+            )
             .eq("tenant_id", tenantId)
             .eq("team_id", team.id)
             .in("event_id", eventIds)
@@ -322,6 +326,7 @@ export async function getPublicTeamPage(token: string): Promise<PublicTeamPage |
             theirScore: row.their_score,
             ourPeriods: row.our_periods,
             theirPeriods: row.their_periods,
+            periodVideos: row.period_videos,
             outcome,
           }
         : null,
@@ -481,7 +486,7 @@ export async function getPublicMatchPage(
         .maybeSingle(),
       db
         .from("match_results")
-        .select("state, our_score, their_score, our_periods, their_periods")
+        .select("state, our_score, their_score, our_periods, their_periods, period_videos")
         .eq("tenant_id", tenantId)
         .eq("team_id", team.id)
         .eq("event_id", eventId)
@@ -612,6 +617,7 @@ export async function getPublicMatchPage(
             theirScore: result.their_score,
             ourPeriods: result.our_periods,
             theirPeriods: result.their_periods,
+            periodVideos: result.period_videos,
             outcome:
               result.our_score !== null && result.their_score !== null
                 ? outcomeOf({

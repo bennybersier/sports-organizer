@@ -1541,7 +1541,13 @@
     "winner": "Winner",
     "fouledOut": "in red: fouled out (5 fouls)",
     "matchesCount": "{count, plural, one {# match} other {# matches}}",
-    "searchPlaceholder": "Search team, opponent or competition…"
+    "searchPlaceholder": "Search team, opponent or competition…",
+    "videos": "Videos",
+    "videosHint": "A YouTube link for each quarter — a separate video, or the same stream with a start time. Shown on the match page and the parents' page.",
+    "videoFor": "Video for quarter {quarter}",
+    "videoPlaceholder": "Q{quarter} — youtube.com/… or youtu.be/…",
+    "videoInvalid": "That isn't a YouTube link.",
+    "watch": "Watch"
   },
   "search": {
     "open": "Search",

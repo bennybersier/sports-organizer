@@ -1,6 +1,14 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { CheckCircle2, ChartColumn, FileText, Flag, MessageSquareQuote, ScanLine } from "lucide-react";
+import {
+  CheckCircle2,
+  ChartColumn,
+  FileText,
+  Flag,
+  MessageSquareQuote,
+  ScanLine,
+  SquarePlay,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -66,6 +74,8 @@ export async function Scoreboard({
   const margin = played ? result.ourScore! - result.theirScore! : 0;
   const ours = result?.ourPeriods ?? [];
   const theirs = result?.theirPeriods ?? [];
+  // A YouTube link per quarter, already checked and made canonical on save.
+  const videos = result?.periodVideos ?? [];
   const quarters = Array.from({ length: Math.max(ours.length, theirs.length) }, (_, index) => ({
     ours: ours[index] ?? 0,
     theirs: theirs[index] ?? 0,
@@ -274,6 +284,7 @@ export async function Scoreboard({
                       <span className="text-muted-foreground sm:hidden">–</span>
                       <span className="font-mono text-base font-bold sm:text-2xl">{rightPoints}</span>
                     </div>
+                    {videos[index] ? <WatchLink href={videos[index]} label={t("watch")} /> : null}
                     {/* Our share of the quarter's points, growing from our side. */}
                     <div
                       className={cn(
@@ -286,6 +297,26 @@ export async function Scoreboard({
                   </li>
                 );
               })}
+            </ul>
+          </div>
+        ) : null}
+
+        {/* Videos with no quarter scores to hang them on: a row of their own. */}
+        {quarters.length === 0 && videos.some(Boolean) ? (
+          <div className="space-y-2">
+            <p className="label-caps text-muted-foreground">{t("videos")}</p>
+            <ul className="flex flex-wrap gap-2">
+              {videos.map((href, index) =>
+                href ? (
+                  <li key={index}>
+                    <WatchLink
+                      href={href}
+                      label={t("quarterShort", { quarter: index + 1 })}
+                      className="rounded-md border bg-background/60 px-3 py-1.5"
+                    />
+                  </li>
+                ) : null,
+              )}
             </ul>
           </div>
         ) : null}
@@ -525,5 +556,34 @@ export async function SheetSummary({ sheet }: { sheet: SheetView | undefined }) 
         </TabLink>
       </CardContent>
     </Card>
+  );
+}
+
+/**
+ * A quarter's video. Opens YouTube in a new tab rather than embedding a
+ * player: nothing loads, and nothing is sent to Google, until someone asks.
+ */
+function WatchLink({
+  href,
+  label,
+  className,
+}: {
+  href: string;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn(
+        "flex items-center gap-1 text-xs font-medium text-red-600 hover:underline dark:text-red-400",
+        className,
+      )}
+    >
+      <SquarePlay className="size-3.5 shrink-0" aria-hidden />
+      {label}
+    </a>
   );
 }

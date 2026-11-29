@@ -821,6 +821,8 @@ export interface MatchResultRow extends Timestamps {
   /** Per period and not cumulative: a 16–20–15–16 match is [16, 20, 15, 16]. */
   our_periods: number[] | null;
   their_periods: number[] | null;
+  /** YouTube watch link per period, aligned with `our_periods`; null where none. */
+  period_videos: (string | null)[] | null;
   notes: string | null;
   recorded_by: string | null;
 }

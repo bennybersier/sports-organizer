@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Loader2, Save } from "lucide-react";
+import { Loader2, Save, SquarePlay } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useAction } from "@/hooks/use-action";
+import { normalizeYouTubeUrl } from "@/lib/youtube";
 import { saveResultAction } from "@/server/actions/matches";
 import type { MatchResultState } from "@/types/database";
 import type { MatchResultSummary } from "@/server/services/match-service";
@@ -58,6 +59,17 @@ export function ResultForm({
     padded(result?.theirPeriods),
   );
   const [notes, setNotes] = useState(result?.notes ?? "");
+  /*
+    One box per quarter box above — four, or more once overtime is recorded —
+    and never fewer than the links already saved.
+  */
+  const [videos, setVideos] = useState<string[]>(() => {
+    const saved = result?.periodVideos ?? [];
+    const count = Math.max(QUARTERS, result?.ourPeriods?.length ?? 0, saved.length);
+    return Array.from({ length: count }, (_, index) => saved[index] ?? "");
+  });
+  // Checked as typed, with the same parser the server uses.
+  const badVideo = videos.map((value) => value.trim() !== "" && !normalizeYouTubeUrl(value));
 
   const pending = state === "PENDING";
 
@@ -85,6 +97,7 @@ export function ResultForm({
             : { ourScore: Number(ourScore), theirScore: Number(theirScore) }),
           ourPeriods: ourQuartersGiven && !pending ? ourPeriods.map(Number) : undefined,
           theirPeriods: theirQuartersGiven && !pending ? theirPeriods.map(Number) : undefined,
+          periodVideos: videos.map((value) => value.trim() || null),
           notes: notes.trim() || null,
         }),
       { success: () => t("resultSaved") },
@@ -170,6 +183,42 @@ export function ResultForm({
           </div>
         ) : null}
 
+        <div className="space-y-2">
+          <div>
+            <Label className="text-xs text-muted-foreground">{t("videos")}</Label>
+            <p className="text-xs text-muted-foreground">{t("videosHint")}</p>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {videos.map((value, index) => (
+              <div key={index} className="space-y-1">
+                <div className="relative">
+                  <SquarePlay
+                    className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden
+                  />
+                  <Input
+                    aria-label={t("videoFor", { quarter: index + 1 })}
+                    aria-invalid={badVideo[index] || undefined}
+                    inputMode="url"
+                    className="pl-8 text-sm"
+                    placeholder={t("videoPlaceholder", { quarter: index + 1 })}
+                    value={value}
+                    disabled={!editable}
+                    onChange={(event) => {
+                      const next = [...videos];
+                      next[index] = event.target.value;
+                      setVideos(next);
+                    }}
+                  />
+                </div>
+                {badVideo[index] ? (
+                  <p className="text-xs text-destructive">{t("videoInvalid")}</p>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        </div>
+
         <div className="space-y-1.5">
           <Label htmlFor="notes">{t("notes")}</Label>
           <Textarea
@@ -189,6 +238,7 @@ export function ResultForm({
               isPending ||
               ourMismatch ||
               theirMismatch ||
+              badVideo.some(Boolean) ||
               (!pending && (ourScore === "" || theirScore === ""))
             }
           >
