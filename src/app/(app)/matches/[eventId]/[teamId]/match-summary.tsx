@@ -600,12 +600,14 @@ function WatchButton({
       variant="outline"
       size="sm"
       className={cn(
-        "h-7 gap-1 px-1.5 text-xs text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300",
+        // On a phone four tiles share 375px, so each button has about 60px:
+        // smaller type, icon and spacing there, the usual size from `sm` up.
+        "h-7 min-w-0 gap-0.5 px-1 text-[10px] text-red-600 hover:text-red-700 sm:gap-1 sm:px-1.5 sm:text-xs dark:text-red-400 dark:hover:text-red-300",
         className,
       )}
     >
       <a href={href} target="_blank" rel="noopener noreferrer" aria-label={accessibleLabel}>
-        <SquarePlay className="size-3.5 shrink-0" aria-hidden />
+        <SquarePlay className="size-3 shrink-0 sm:size-3.5" aria-hidden />
         {label}
       </a>
     </Button>
