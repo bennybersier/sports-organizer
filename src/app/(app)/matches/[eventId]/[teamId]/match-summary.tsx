@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { isPdf } from "@/domain/ai";
 import { REGULATION_PERIODS, isOvertime, periodNumber } from "@/lib/periods";
@@ -292,7 +293,6 @@ export async function Scoreboard({
                       <span className="text-muted-foreground sm:hidden">–</span>
                       <span className="font-mono text-base font-bold sm:text-2xl">{rightPoints}</span>
                     </div>
-                    {videos[index] ? <WatchLink href={videos[index]} label={t("watch")} /> : null}
                     {/* Our share of the quarter's points, growing from our side. */}
                     <div
                       className={cn(
@@ -302,6 +302,15 @@ export async function Scoreboard({
                     >
                       <div className="bg-orange-500" style={{ width: `${share}%` }} />
                     </div>
+                    {/* Under the quarter's result: its video, on YouTube in a new tab. */}
+                    {videos[index] ? (
+                      <WatchButton
+                        href={videos[index]}
+                        label={t("watch")}
+                        accessibleLabel={t("watchPeriod", { period: periodLabel(index) })}
+                        className="w-full"
+                      />
+                    ) : null}
                   </li>
                 );
               })}
@@ -317,10 +326,10 @@ export async function Scoreboard({
               {videos.map((href, index) =>
                 href ? (
                   <li key={index}>
-                    <WatchLink
+                    <WatchButton
                       href={href}
                       label={periodLabel(index)}
-                      className="rounded-md border bg-background/60 px-3 py-1.5"
+                      accessibleLabel={t("watchPeriod", { period: periodLabel(index) })}
                     />
                   </li>
                 ) : null,
@@ -568,30 +577,37 @@ export async function SheetSummary({ sheet }: { sheet: SheetView | undefined }) 
 }
 
 /**
- * A quarter's video. Opens YouTube in a new tab rather than embedding a
- * player: nothing loads, and nothing is sent to Google, until someone asks.
+ * A period's video: a button that opens it on YouTube in a new tab. Not an
+ * embedded player — nothing loads, and nothing is sent to Google, until
+ * someone asks for it.
  */
-function WatchLink({
+function WatchButton({
   href,
   label,
+  accessibleLabel,
   className,
 }: {
   href: string;
+  /** What the button says: "Watch", or the period's own name in a row of them. */
   label: string;
+  /** Which period it is, for a screen reader: four "Watch" buttons are a puzzle. */
+  accessibleLabel: string;
   className?: string;
 }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+    <Button
+      asChild
+      variant="outline"
+      size="sm"
       className={cn(
-        "flex items-center gap-1 text-xs font-medium text-red-600 hover:underline dark:text-red-400",
+        "h-7 gap-1 px-1.5 text-xs text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300",
         className,
       )}
     >
-      <SquarePlay className="size-3.5 shrink-0" aria-hidden />
-      {label}
-    </a>
+      <a href={href} target="_blank" rel="noopener noreferrer" aria-label={accessibleLabel}>
+        <SquarePlay className="size-3.5 shrink-0" aria-hidden />
+        {label}
+      </a>
+    </Button>
   );
 }

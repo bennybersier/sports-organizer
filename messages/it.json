@@ -1551,7 +1551,8 @@
     "overtimeShort": "TS{overtime}",
     "addOvertime": "Tempo supplementare",
     "removeOvertime": "Togli {label}",
-    "finalScoreAfterOvertime": "Punteggio finale · dopo i supplementari"
+    "finalScoreAfterOvertime": "Punteggio finale · dopo i supplementari",
+    "watchPeriod": "Guarda {period} su YouTube"
   },
   "search": {
     "open": "Cerca",
