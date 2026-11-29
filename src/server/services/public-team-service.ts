@@ -178,6 +178,22 @@ function publicName(athlete: { first_name: string; last_name: string }): string 
   return initial ? `${athlete.first_name.trim()} ${initial}.` : athlete.first_name.trim();
 }
 
+/**
+ * Whether a token opens a team page at all — the same test the pages apply,
+ * without reading the page. The parents' layout uses it to leave out a bottom
+ * bar whose every link would lead to the "link doesn't work" page.
+ */
+export async function hasPublicTeam(token: string): Promise<boolean> {
+  const team = await teamForToken(token);
+  if (!team) return false;
+  const { data: tenant } = await createAdminClient()
+    .from("tenants")
+    .select("status, deleted_at")
+    .eq("id", team.tenant_id)
+    .maybeSingle();
+  return Boolean(tenant && tenant.status === "ACTIVE" && tenant.deleted_at === null);
+}
+
 export async function getPublicTeamPage(token: string): Promise<PublicTeamPage | null> {
   const team = await teamForToken(token);
   if (!team) return null;
