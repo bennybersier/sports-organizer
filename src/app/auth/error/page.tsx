@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { CalendarClock, ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SportlyLogo } from "@/components/brand/sportly-logo";
 
 const REASON_KEYS = {
   missing_code: "errorMissingCode",
@@ -18,7 +19,6 @@ export default async function AuthErrorPage({
 }) {
   const { reason } = await searchParams;
   const t = await getTranslations("auth");
-  const tApp = await getTranslations("app");
   const key = reason && reason in REASON_KEYS
     ? REASON_KEYS[reason as keyof typeof REASON_KEYS]
     : null;
@@ -26,12 +26,7 @@ export default async function AuthErrorPage({
 
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted/40 p-4 md:p-6">
-      <div className="flex items-center gap-2 font-semibold">
-        <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
-          <CalendarClock className="size-4" aria-hidden />
-        </span>
-        {tApp("name")}
-      </div>
+      <SportlyLogo width={140} />
       <Card className="w-full max-w-sm">
         <CardHeader>
           <div className="flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">

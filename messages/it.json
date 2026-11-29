@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Sport Club Organizer",
+    "name": "Sportly",
     "tagline": "Pianifica stagioni, squadre, allenatori e palestre — e genera un calendario di allenamenti su cui la società può contare."
   },
   "common": {
@@ -84,7 +84,9 @@
     "auditLog": "Registro attività",
     "settings": "Impostazioni",
     "competitions": "Competizioni",
-    "matches": "Partite"
+    "matches": "Partite",
+    "menu": "Menu",
+    "mobileBar": "Sezioni principali"
   },
   "roles": {
     "OWNER": "Proprietario",

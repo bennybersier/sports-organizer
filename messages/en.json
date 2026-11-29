@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Sport Club Organizer",
+    "name": "Sportly",
     "tagline": "Plan seasons, teams, trainers and gyms — and generate a training schedule your club can rely on."
   },
   "common": {
@@ -84,7 +84,9 @@
     "auditLog": "Audit log",
     "settings": "Settings",
     "competitions": "Competitions",
-    "matches": "Matches"
+    "matches": "Matches",
+    "menu": "Menu",
+    "mobileBar": "Main sections"
   },
   "roles": {
     "OWNER": "Owner",
