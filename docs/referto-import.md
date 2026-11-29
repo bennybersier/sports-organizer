@@ -51,6 +51,14 @@ Bottom right carries the period scores and the final:
 
 These are the checksums. Read them first.
 
+**Extra time.** A game level after the 4º Quarto goes to overtime, and the sheet
+then has a filled row for each overtime period (tempi supplementari, `T.S.`)
+after the quarters — per period, not cumulative, like the quarters. They are
+transcribed as further entries in the same period list, so a game with one
+overtime has five periods, and its ladder has five circled-and-underlined
+period ends. A blank overtime row was not played and is not transcribed. The
+checks below need no special case: they compare however many periods there are.
+
 ---
 
 ## 3. Roster block

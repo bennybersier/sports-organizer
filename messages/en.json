@@ -1319,7 +1319,7 @@
     "ourScore": "Us",
     "theirScore": "Them",
     "quarters": "Quarters",
-    "quartersHint": "Per quarter, not running totals. Leave blank if you only know the final score.",
+    "quartersHint": "Per period, not running totals: four quarters, plus each overtime if the game went to extra time. Leave blank if you only know the final score.",
     "state": "State",
     "notes": "Notes",
     "notesPlaceholder": "Played 4v5 after the second quarter.",
@@ -1543,11 +1543,15 @@
     "matchesCount": "{count, plural, one {# match} other {# matches}}",
     "searchPlaceholder": "Search team, opponent or competition…",
     "videos": "Videos",
-    "videosHint": "A YouTube link for each quarter — a separate video, or the same stream with a start time. Shown on the match page and the parents' page.",
-    "videoFor": "Video for quarter {quarter}",
-    "videoPlaceholder": "Q{quarter} — youtube.com/… or youtu.be/…",
+    "videosHint": "A YouTube link for each quarter and overtime — a separate video, or the same stream with a start time. Shown on the match page and the parents' page.",
+    "videoFor": "Video for {period}",
+    "videoPlaceholder": "{period} — youtube.com/… or youtu.be/…",
     "videoInvalid": "That isn't a YouTube link.",
-    "watch": "Watch"
+    "watch": "Watch",
+    "overtimeShort": "OT{overtime}",
+    "addOvertime": "Extra time",
+    "removeOvertime": "Remove {label}",
+    "finalScoreAfterOvertime": "Final score · after extra time"
   },
   "search": {
     "open": "Search",
