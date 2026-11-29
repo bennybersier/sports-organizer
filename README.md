@@ -1,4 +1,4 @@
-# Sport Club Organizer
+# Sportly
 
 Multi-tenant SaaS for running a sports club: seasons, teams, athletes, trainers,
 gyms, recurring availability, a calendar, and a deterministic engine that

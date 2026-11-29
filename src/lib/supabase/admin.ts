@@ -27,7 +27,7 @@ export function createAdminClient(): SupabaseClient<Database> {
     env.SUPABASE_SECRET_KEY,
     {
       auth: { autoRefreshToken: false, persistSession: false },
-      global: { headers: { "x-application-name": "sport-club-organizer" } },
+      global: { headers: { "x-application-name": "sportly" } },
     },
   );
   return cached;

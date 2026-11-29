@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="165 33.5 170 170" width="170" height="170">
+  <defs>
+    <linearGradient id="shield-grad-left" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284C7" />
+      <stop offset="60%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#0F294A" />
+    </linearGradient>
+    <linearGradient id="shield-grad-right" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#22D3EE" />
+      <stop offset="50%" stop-color="#0284C7" />
+      <stop offset="100%" stop-color="#1E3A8A" />
+    </linearGradient>
+    <linearGradient id="athlete-grad" x1="85%" y1="10%" x2="15%" y2="95%">
+      <stop offset="0%" stop-color="#22D3EE" />
+      <stop offset="45%" stop-color="#0EA5E9" />
+      <stop offset="80%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#0B2545" />
+    </linearGradient>
+    <linearGradient id="swoosh-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#0284C7" stop-opacity="0.85" />
+    </linearGradient>
+  </defs>
+  <g id="sportly-icon">
+    <path d="M 218,52 Q 250,41 285,55 L 279,68 Q 250,55 224,64 Z" fill="url(#shield-grad-right)" />
+    <path d="M 210,56 L 179,69 C 178,104 185,135 201,161 L 211,150 C 199,129 194,104 194,77 L 215,68 Z" fill="url(#shield-grad-left)" />
+    <path d="M 303,64 L 321,71 C 321,126 297,172 250,196 C 234,188 221,177 211,165 L 220,154 C 228,164 238,173 250,180 C 287,160 306,121 306,78 L 297,74 Z" fill="url(#shield-grad-right)" />
+    <path d="M 202,94 Q 212,102 222,92 Q 214,109 201,103 Z" fill="url(#swoosh-grad)" />
+    <path d="M 204,113 Q 216,120 227,108 Q 218,127 203,121 Z" fill="url(#swoosh-grad)" />
+    <path d="M 278,94 Q 290,93 298,84 Q 291,100 277,100 Z" fill="url(#swoosh-grad)" />
+    <path d="M 276,109 Q 287,108 294,101 Q 287,114 275,114 Z" fill="url(#swoosh-grad)" />
+    <circle cx="261" cy="67" r="11.5" fill="url(#athlete-grad)" />
+    <path d="M 210,49 C 214,47 218,52 223,59 C 232,71 245,78 256,79 C 269,80 284,71 296,53 C 300,47 305,46 307,50 C 309,54 305,63 297,72 C 286,84 276,90 271,94 C 268,104 265,112 262,118 C 272,120 282,123 285,131 C 288,139 282,148 271,155 C 261,161 251,167 248,171 C 245,174 242,172 243,167 C 245,161 251,152 260,145 C 267,139 269,136 267,133 C 265,130 258,130 251,131 C 237,149 218,169 197,187 C 192,191 187,195 185,193 C 183,191 186,184 189,176 C 191,171 195,169 200,165 C 216,147 232,124 242,102 C 244,96 243,92 238,89 C 227,82 216,71 210,57 C 208,53 208,50 210,49 Z" fill="url(#athlete-grad)" />
+    <path d="M 255,84 C 268,85 282,77 295,60 C 285,78 272,88 263,92 C 259,103 253,115 245,126 C 250,112 254,97 255,84 Z" fill="#7DD3FC" opacity="0.65" />
+  </g>
+</svg>
