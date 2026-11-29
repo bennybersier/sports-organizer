@@ -1319,7 +1319,7 @@
     "ourScore": "Noi",
     "theirScore": "Loro",
     "quarters": "Quarti",
-    "quartersHint": "Per quarto, non progressivi. Lascia vuoto se conosci solo il punteggio finale.",
+    "quartersHint": "Per periodo, non progressivi: quattro quarti, più ogni tempo supplementare se la partita è andata ai supplementari. Lascia vuoto se conosci solo il punteggio finale.",
     "state": "Stato",
     "notes": "Note",
     "notesPlaceholder": "Giocato in 4 contro 5 dal secondo quarto.",
@@ -1543,11 +1543,15 @@
     "matchesCount": "{count, plural, one {# partita} other {# partite}}",
     "searchPlaceholder": "Cerca squadra, avversario o competizione…",
     "videos": "Video",
-    "videosHint": "Un link YouTube per ogni quarto — un video a parte, o la stessa diretta con l'orario di inizio. Mostrato nella pagina della partita e in quella per i genitori.",
-    "videoFor": "Video del quarto {quarter}",
-    "videoPlaceholder": "Q{quarter} — youtube.com/… o youtu.be/…",
+    "videosHint": "Un link YouTube per ogni quarto e tempo supplementare — un video a parte, o la stessa diretta con l'orario di inizio. Mostrato nella pagina della partita e in quella per i genitori.",
+    "videoFor": "Video del periodo {period}",
+    "videoPlaceholder": "{period} — youtube.com/… o youtu.be/…",
     "videoInvalid": "Questo non è un link YouTube.",
-    "watch": "Guarda"
+    "watch": "Guarda",
+    "overtimeShort": "TS{overtime}",
+    "addOvertime": "Tempo supplementare",
+    "removeOvertime": "Togli {label}",
+    "finalScoreAfterOvertime": "Punteggio finale · dopo i supplementari"
   },
   "search": {
     "open": "Cerca",

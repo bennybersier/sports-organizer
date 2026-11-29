@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Loader2, Save, SquarePlay } from "lucide-react";
+import { Loader2, Minus, Plus, Save, SquarePlay } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,13 +18,12 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useAction } from "@/hooks/use-action";
 import { normalizeYouTubeUrl } from "@/lib/youtube";
+import { MAX_PERIODS, REGULATION_PERIODS, isOvertime, periodNumber } from "@/lib/periods";
 import { saveResultAction } from "@/server/actions/matches";
 import type { MatchResultState } from "@/types/database";
 import type { MatchResultSummary } from "@/server/services/match-service";
 
 const STATES: MatchResultState[] = ["PLAYED", "FORFEIT", "ABANDONED", "PENDING"];
-/** Four quarters is basketball; a drawn match goes to overtime, not a fifth box. */
-const QUARTERS = 4;
 
 /**
  * Typing in Sunday's score.
@@ -65,13 +64,39 @@ export function ResultForm({
   */
   const [videos, setVideos] = useState<string[]>(() => {
     const saved = result?.periodVideos ?? [];
-    const count = Math.max(QUARTERS, result?.ourPeriods?.length ?? 0, saved.length);
+    const count = Math.max(REGULATION_PERIODS, result?.ourPeriods?.length ?? 0, saved.length);
     return Array.from({ length: count }, (_, index) => saved[index] ?? "");
   });
   // Checked as typed, with the same parser the server uses.
   const badVideo = videos.map((value) => value.trim() !== "" && !normalizeYouTubeUrl(value));
 
   const pending = state === "PENDING";
+
+  // Q1–Q4, then OT1, OT2…: one label for a period's score boxes and its video.
+  const labelOf = (index: number) =>
+    isOvertime(index)
+      ? t("overtimeShort", { overtime: periodNumber(index) })
+      : t("quarterShort", { quarter: periodNumber(index) });
+  const periodCount = ourPeriods.length;
+  const labels = Array.from({ length: periodCount }, (_, index) => labelOf(index));
+
+  /*
+    Extra time is a period added to all three rows at once — our score, theirs
+    and the video — so they always line up. Removing takes the last overtime
+    off, and only ever an overtime: the four quarters are not optional boxes.
+  */
+  function addOvertime() {
+    if (periodCount >= MAX_PERIODS) return;
+    setOurPeriods((values) => [...values, ""]);
+    setTheirPeriods((values) => [...values, ""]);
+    setVideos((values) => (values.length <= periodCount ? [...values, ""] : values));
+  }
+  function removeOvertime() {
+    if (periodCount <= REGULATION_PERIODS) return;
+    setOurPeriods((values) => values.slice(0, -1));
+    setTheirPeriods((values) => values.slice(0, -1));
+    setVideos((values) => (values.length >= periodCount ? values.slice(0, periodCount - 1) : values));
+  }
 
   /*
     The quarter sums are shown live rather than only on submit. A secretary
@@ -85,6 +110,17 @@ export function ResultForm({
   const ourMismatch = !pending && ourQuartersGiven && ourSum !== Number(ourScore);
   const theirMismatch = !pending && theirQuartersGiven && theirSum !== Number(theirScore);
 
+  /*
+    An overtime added and left blank on both sides was not played: it is not
+    sent as a 0–0 period. Both rows are cut to the same length, which the
+    server requires.
+  */
+  const lastScored = Math.max(
+    REGULATION_PERIODS,
+    ...[...ourPeriods.keys()].filter((i) => ourPeriods[i] !== "" || theirPeriods[i] !== "").map((i) => i + 1),
+  );
+  const scored = (values: string[]) => values.slice(0, lastScored);
+
   function submit() {
     run(
       () =>
@@ -95,8 +131,8 @@ export function ResultForm({
           ...(pending
             ? {}
             : { ourScore: Number(ourScore), theirScore: Number(theirScore) }),
-          ourPeriods: ourQuartersGiven && !pending ? ourPeriods.map(Number) : undefined,
-          theirPeriods: theirQuartersGiven && !pending ? theirPeriods.map(Number) : undefined,
+          ourPeriods: ourQuartersGiven && !pending ? scored(ourPeriods).map(Number) : undefined,
+          theirPeriods: theirQuartersGiven && !pending ? scored(theirPeriods).map(Number) : undefined,
           periodVideos: videos.map((value) => value.trim() || null),
           notes: notes.trim() || null,
         }),
@@ -166,6 +202,7 @@ export function ResultForm({
 
             <QuarterRow
               label={t("ourQuarters")}
+              periodLabels={labels}
               values={ourPeriods}
               disabled={!editable}
               onChange={setOurPeriods}
@@ -180,6 +217,27 @@ export function ResultForm({
               sum={theirSum}
               mismatch={theirMismatch}
             />
+
+            {editable ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={periodCount >= MAX_PERIODS}
+                  onClick={addOvertime}
+                >
+                  <Plus aria-hidden />
+                  {t("addOvertime")}
+                </Button>
+                {periodCount > REGULATION_PERIODS ? (
+                  <Button type="button" variant="ghost" size="sm" onClick={removeOvertime}>
+                    <Minus aria-hidden />
+                    {t("removeOvertime", { label: labelOf(periodCount - 1) })}
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         ) : null}
 
@@ -197,11 +255,11 @@ export function ResultForm({
                     aria-hidden
                   />
                   <Input
-                    aria-label={t("videoFor", { quarter: index + 1 })}
+                    aria-label={t("videoFor", { period: labelOf(index) })}
                     aria-invalid={badVideo[index] || undefined}
                     inputMode="url"
                     className="pl-8 text-sm"
-                    placeholder={t("videoPlaceholder", { quarter: index + 1 })}
+                    placeholder={t("videoPlaceholder", { period: labelOf(index) })}
                     value={value}
                     disabled={!editable}
                     onChange={(event) => {
@@ -253,6 +311,7 @@ export function ResultForm({
 
 function QuarterRow({
   label,
+  periodLabels,
   values,
   disabled,
   onChange,
@@ -260,6 +319,8 @@ function QuarterRow({
   mismatch,
 }: {
   label: string;
+  /** Shown above the boxes — Q1…Q4, OT1… — on the row that carries them. */
+  periodLabels?: string[];
   values: string[];
   disabled: boolean;
   onChange: (next: string[]) => void;
@@ -267,26 +328,33 @@ function QuarterRow({
   mismatch: boolean;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    // Bottom-aligned: the period labels sit above the boxes, not beside the name.
+    <div className="flex flex-wrap items-end gap-2">
       {/* On its own line on a phone, so the four boxes and the sum fit on one. */}
-      <span className="w-full shrink-0 text-sm text-muted-foreground sm:w-28">{label}</span>
+      <span className="w-full shrink-0 text-sm text-muted-foreground sm:w-28 sm:pb-2">{label}</span>
       {values.map((value, index) => (
-        <Input
-          key={index}
-          inputMode="numeric"
-          aria-label={`${label} ${index + 1}`}
-          className="w-12 px-1 text-center tabular-nums sm:w-14"
-          value={value}
-          disabled={disabled}
-          onChange={(event) => {
-            const next = [...values];
-            next[index] = event.target.value.replace(/\D/g, "");
-            onChange(next);
-          }}
-        />
+        <div key={index} className="flex flex-col items-center gap-1">
+          {periodLabels ? (
+            <span className="label-caps text-[10px] text-muted-foreground">
+              {periodLabels[index]}
+            </span>
+          ) : null}
+          <Input
+            inputMode="numeric"
+            aria-label={`${label} ${periodLabels?.[index] ?? index + 1}`}
+            className="w-12 px-1 text-center tabular-nums sm:w-14"
+            value={value}
+            disabled={disabled}
+            onChange={(event) => {
+              const next = [...values];
+              next[index] = event.target.value.replace(/\D/g, "");
+              onChange(next);
+            }}
+          />
+        </div>
       ))}
       <span
-        className={`text-sm tabular-nums ${mismatch ? "font-medium text-destructive" : "text-muted-foreground"}`}
+        className={`pb-2 text-sm tabular-nums ${mismatch ? "font-medium text-destructive" : "text-muted-foreground"}`}
       >
         = {sum}
       </span>
@@ -297,7 +365,10 @@ function QuarterRow({
 /** Four boxes, whatever the stored array holds. */
 function padded(periods: number[] | null | undefined): string[] {
   const values = (periods ?? []).map((period) => period.toString());
-  return Array.from({ length: Math.max(QUARTERS, values.length) }, (_, index) => values[index] ?? "");
+  return Array.from(
+    { length: Math.max(REGULATION_PERIODS, values.length) },
+    (_, index) => values[index] ?? "",
+  );
 }
 
 function sum(values: string[]): number {

@@ -218,6 +218,46 @@ describe("readTeam, on a misread sheet", () => {
     expect(periodCheck.detail).toContain("between 36 and 52");
   });
 
+  /*
+    The same game, played level at 67 and taken to overtime: a seven-point
+    extra period, its end circled like any quarter's, and a fifth entry in the
+    period box. Nothing here is special-cased — the point of the test is that
+    the arithmetic never assumed four.
+  */
+  const OVERTIME_LADDER = [...LODIGIANO_LADDER, ...ladder("69 9, 71 34, 72 14, 74 7|")];
+
+  it("reads an overtime as a fifth period", () => {
+    const reading = readTeam(
+      lodigiano({ ladder: OVERTIME_LADDER, periods: [16, 20, 15, 16, 7], finalScore: 74 }),
+    );
+
+    expect(reading.periods).toEqual([16, 20, 15, 16, 7]);
+    expect(reading.points).toBe(74);
+    expect(check(reading, "POINTS_RECONCILE").passed).toBe(true);
+    expect(check(reading, "PERIOD_CHECKPOINTS").passed).toBe(true);
+    expect(reading.ok).toBe(true);
+  });
+
+  it("names the overtime, not a fifth quarter, when it disagrees", () => {
+    const reading = readTeam(
+      lodigiano({ ladder: OVERTIME_LADDER, periods: [16, 20, 15, 16, 8], finalScore: 75 }),
+    );
+
+    const periodCheck = check(reading, "PERIOD_CHECKPOINTS");
+    expect(periodCheck.passed).toBe(false);
+    expect(periodCheck.detail).toContain("Overtime 1");
+    expect(periodCheck.detail).toContain("between 67 and 75");
+  });
+
+  it("suspects an unread overtime row when the ladder has an extra period end", () => {
+    // The overtime was played and circled, but its row in the box was missed.
+    const reading = readTeam(lodigiano({ ladder: OVERTIME_LADDER, finalScore: 74 }));
+
+    const periodCheck = check(reading, "PERIOD_CHECKPOINTS");
+    expect(periodCheck.passed).toBe(false);
+    expect(periodCheck.detail).toContain("overtime row");
+  });
+
   it("notices a rung that was never struck", () => {
     const reading = readTeam(
       lodigiano({ ladder: LODIGIANO_LADDER.filter((rung) => rung.total !== 42) }),

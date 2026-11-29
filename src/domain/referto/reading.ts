@@ -26,6 +26,7 @@
  * The checks and their severities are specified in docs/referto-import.md §5.
  */
 
+import { REGULATION_PERIODS, isOvertime, periodNumber } from "@/lib/periods";
 import type { LadderEntry, TranscribedTeam } from "./transcription";
 
 /** Players a FIP roster block holds. More than this is a misread block. */
@@ -315,7 +316,7 @@ function pointsReconcile(points: number, team: TranscribedTeam): Check {
 function periodCheckpoints(derived: number[], team: TranscribedTeam): Check {
   const id: CheckId = "PERIOD_CHECKPOINTS";
   if (team.periods.length === 0) {
-    return fail(id, "HARD", "The period box could not be read, so the quarters cannot be checked.");
+    return fail(id, "HARD", "The period box could not be read, so the periods cannot be checked.");
   }
   const expected = cumulate(team.periods);
 
@@ -323,7 +324,11 @@ function periodCheckpoints(derived: number[], team: TranscribedTeam): Check {
     return fail(
       id,
       "HARD",
-      `The period box gives ${expected.length} quarters but ${derived.length} rungs are circled as period ends. A circled total was missed or invented.`,
+      `The period box gives ${expected.length} periods but ${derived.length} rungs are circled as period ends. A circled total was missed or invented${
+        derived.length > expected.length && derived.length > REGULATION_PERIODS
+          ? ", or an overtime row in the period box was not read"
+          : ""
+      }.`,
     );
   }
 
@@ -336,7 +341,7 @@ function periodCheckpoints(derived: number[], team: TranscribedTeam): Check {
   return fail(
     id,
     "HARD",
-    `Quarter ${wrong + 1} does not reconcile: the ladder is circled at ${derived[wrong]} but the period box cumulates to ${expected[wrong]}. The error is between ${from} and ${expected[wrong]}.`,
+    `${periodName(wrong)} does not reconcile: the ladder is circled at ${derived[wrong]} but the period box cumulates to ${expected[wrong]}. The error is between ${from} and ${expected[wrong]}.`,
   );
 }
 
@@ -511,4 +516,9 @@ export function describeFailures(reading: TeamReading): string {
   const hard = reading.checks.filter((check) => check.severity === "HARD" && !check.passed);
   const soft = reading.checks.filter((check) => check.severity === "SOFT" && !check.passed);
   return [...hard, ...soft].map((check) => check.detail).join(" ");
+}
+
+/** "Quarter 3", or "Overtime 1" for the fifth period: extra time is not a quarter. */
+function periodName(index: number): string {
+  return isOvertime(index) ? `Overtime ${periodNumber(index)}` : `Quarter ${periodNumber(index)}`;
 }

@@ -13,6 +13,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { isPdf } from "@/domain/ai";
+import { REGULATION_PERIODS, isOvertime, periodNumber } from "@/lib/periods";
 import { cn } from "@/lib/utils";
 import type { MatchResultSummary } from "@/server/services/match-service";
 import type { SheetView } from "@/server/services/match-sheet-service";
@@ -74,6 +75,13 @@ export async function Scoreboard({
   const margin = played ? result.ourScore! - result.theirScore! : 0;
   const ours = result?.ourPeriods ?? [];
   const theirs = result?.theirPeriods ?? [];
+  // Q1–Q4, then OT1, OT2…: an overtime is not a fifth quarter.
+  const periodLabel = (index: number) =>
+    isOvertime(index)
+      ? t("overtimeShort", { overtime: periodNumber(index) })
+      : t("quarterShort", { quarter: periodNumber(index) });
+  const wentToOvertime = Math.max(ours.length, theirs.length) > REGULATION_PERIODS;
+  const finalLabel = wentToOvertime ? t("finalScoreAfterOvertime") : t("finalScore");
   // A YouTube link per quarter, already checked and made canonical on save.
   const videos = result?.periodVideos ?? [];
   const quarters = Array.from({ length: Math.max(ours.length, theirs.length) }, (_, index) => ({
@@ -120,7 +128,7 @@ export async function Scoreboard({
         <div className="space-y-2 sm:hidden">
           <div className="flex items-center justify-between gap-2">
             <p className="label-caps text-muted-foreground">
-              {played ? t("finalScore") : t("notPlayedYet")}
+              {played ? finalLabel : t("notPlayedYet")}
             </p>
             {played ? (
               <span
@@ -190,7 +198,7 @@ export async function Scoreboard({
 
           <div className="text-center">
             <p className="label-caps text-muted-foreground">
-              {played ? t("finalScore") : t("notPlayedYet")}
+              {played ? finalLabel : t("notPlayedYet")}
             </p>
             {played ? (
               <>
@@ -264,7 +272,7 @@ export async function Scoreboard({
                   <li key={index} className="space-y-2 rounded-lg border bg-background/60 p-2 sm:p-3">
                     <div className="flex items-center justify-between gap-1 text-xs">
                       <span className="label-caps text-muted-foreground">
-                        {t("quarterShort", { quarter: index + 1 })}
+                        {periodLabel(index)}
                       </span>
                       <span
                         className={cn(
@@ -311,7 +319,7 @@ export async function Scoreboard({
                   <li key={index}>
                     <WatchLink
                       href={href}
-                      label={t("quarterShort", { quarter: index + 1 })}
+                      label={periodLabel(index)}
                       className="rounded-md border bg-background/60 px-3 py-1.5"
                     />
                   </li>

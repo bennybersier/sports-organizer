@@ -43,6 +43,15 @@ home side. COLORE MAGLIA gives each side's shirt colour.
 Bottom right: the period scores (1º/2º/3º/4º Quarto, per quarter, NOT
 cumulative) and RISULTATO FINALE for each side.
 
+EXTRA TIME. A game level after four quarters goes to overtime: the sheet then
+has one or more extra rows after the 4º Quarto, labelled as tempi
+supplementari (often "T.S.", "Supplementare" or "1º/2º T.S."), again one score
+per period and NOT cumulative. Report every filled overtime row AFTER the four
+quarters, in order, in the same "periods" list — a game with one overtime has
+five periods, with two has six. An overtime row left blank was not played:
+do not report it, and never report a 0 for a period nobody wrote in. Do not
+check whether the quarters were level; just report what is written.
+
 Roster blocks, one per team, twelve rows, columns:
   ANNO NASC | Cognome | Nome | N. | E/N. | FALLI 1 2 3 4 5
 - ANNO NASC is a two-digit registration year. Expand it: 14 means 2014.
@@ -77,7 +86,9 @@ So report, for each struck total:
 - shirt: the number written beside it, or null if you cannot read it
 - circledScorer: true if the SHIRT NUMBER is circled (the scorer's mark for a
   three-pointer)
-- periodEnd: true if the TOTAL is circled AND underlined (end of a period)
+- periodEnd: true if the TOTAL is circled AND underlined (end of a period).
+  The end of every overtime is marked the same way as the end of a quarter,
+  so a game with one overtime has five period ends on its ladder, not four.
 
 Do not confuse those two circles. One is in the scorer column, one in the
 total column, and only the period marker is underlined. Report the rungs in
@@ -109,7 +120,8 @@ Reply with JSON only — no prose, no markdown fence — of exactly this shape:
       "players": [{ "shirt": number, "surname": string, "givenName": string|null,
                     "birthYear": number|null, "played": boolean,
                     "starter": boolean, "fouls": string[] }],
-      "periods": number[], "finalScore": number|null,
+      "periods": number[] (quarters 1-4, then each overtime played),
+      "finalScore": number|null,
       "ladder": [{ "total": number, "shirt": number|null,
                    "circledScorer": boolean, "periodEnd": boolean }]
     },
