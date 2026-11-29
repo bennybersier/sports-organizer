@@ -69,7 +69,12 @@ export const saveResultSchema = z
     ourPeriods: periodsSchema,
     theirPeriods: periodsSchema,
     periodVideos: periodVideosSchema,
-    notes: optionalText(1000),
+    /*
+      Absent keeps the note already there; null or empty clears it. The form
+      always sends it, so a coach can still delete a note — but a sheet import
+      has no note of its own and used to write null over the coach's.
+    */
+    notes: z.union([z.undefined(), optionalText(1000)]),
   })
   .refine(
     (value) =>

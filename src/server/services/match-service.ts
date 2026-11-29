@@ -462,7 +462,8 @@ export async function saveResult(
         their_periods: pending ? null : input.theirPeriods,
         // Only when sent: a caller that knows nothing of videos keeps them.
         ...(input.periodVideos === undefined ? {} : { period_videos: input.periodVideos }),
-        notes: input.notes,
+        // Likewise the coach's note: only written when sent.
+        ...(input.notes === undefined ? {} : { notes: input.notes }),
         recorded_by: context.user.id,
       },
       { onConflict: "event_id,team_id" },

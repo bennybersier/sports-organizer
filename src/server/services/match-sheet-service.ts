@@ -690,9 +690,10 @@ export async function importSheet(
         theirs.periods.reduce((sum, period) => sum + period, 0) === theirs.finalScore
           ? theirs.periods
           : null,
-      // A sheet has no video: the links already on the result stay.
+      // A sheet has no video and no note of the coach's: whatever the result
+      // already carries of either stays.
       periodVideos: undefined,
-      notes: null,
+      notes: undefined,
     });
     resultRecorded = true;
   }
