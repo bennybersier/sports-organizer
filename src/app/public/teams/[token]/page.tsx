@@ -71,7 +71,7 @@ export default async function PublicTeamPage({
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <Card className="bg-linear-to-l from-orange-500/10 via-card to-card">
+      <Card id="top" className="scroll-mt-4 bg-linear-to-l from-orange-500/10 via-card to-card">
         <CardContent className="space-y-2">
           <p className="label-caps text-orange-600 dark:text-orange-400">{page.clubName}</p>
           <h1 className="flex items-center gap-3 text-[28px] leading-8 font-extrabold tracking-[-0.02em] text-balance sm:text-[40px] sm:leading-[44px] sm:tracking-[-0.03em]">
@@ -203,7 +203,7 @@ export default async function PublicTeamPage({
       />
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
+        <Card id="training" className="scroll-mt-4">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <Dumbbell className="size-4 text-orange-500" aria-hidden />
@@ -252,7 +252,7 @@ export default async function PublicTeamPage({
         </Card>
 
         {page.roster.length > 0 ? (
-          <Card>
+          <Card id="squad" className="scroll-mt-4">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <Users className="size-4 text-orange-500" aria-hidden />

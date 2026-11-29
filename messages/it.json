@@ -1606,6 +1606,11 @@
     "noPlayerStats": "Ancora nessuna statistica registrata per questa squadra.",
     "missingTitle": "Questa pagina non è disponibile",
     "missingBody": "Questa partita o questo giocatore non è più sulla pagina della squadra.",
-    "backToTeam": "Torna alla squadra"
+    "backToTeam": "Torna alla squadra",
+    "barLabel": "Sezioni della pagina della squadra",
+    "barMatches": "Partite",
+    "barTraining": "Allenamenti",
+    "barSquad": "Rosa",
+    "barTeam": "Squadra"
   }
 }

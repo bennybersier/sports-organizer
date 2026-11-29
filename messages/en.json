@@ -1606,6 +1606,11 @@
     "noPlayerStats": "No stats recorded for this team yet.",
     "missingTitle": "This page isn't available",
     "missingBody": "This match or player isn't on the team's page any more.",
-    "backToTeam": "Back to the team"
+    "backToTeam": "Back to the team",
+    "barLabel": "Team page sections",
+    "barMatches": "Matches",
+    "barTraining": "Training",
+    "barSquad": "Squad",
+    "barTeam": "Team"
   }
 }

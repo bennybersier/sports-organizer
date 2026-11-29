@@ -99,7 +99,7 @@ export function PublicMatchList({
     match.isHome === null ? null : match.isHome ? t("home") : t("away");
 
   return (
-    <Card>
+    <Card id="matches" className="scroll-mt-4">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
         <CardTitle className="flex items-center gap-2 text-lg">
           <Swords className="size-4 text-orange-500" aria-hidden />
