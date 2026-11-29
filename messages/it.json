@@ -1541,7 +1541,13 @@
     "winner": "Vincente",
     "fouledOut": "in rosso: uscito per 5 falli",
     "matchesCount": "{count, plural, one {# partita} other {# partite}}",
-    "searchPlaceholder": "Cerca squadra, avversario o competizione…"
+    "searchPlaceholder": "Cerca squadra, avversario o competizione…",
+    "videos": "Video",
+    "videosHint": "Un link YouTube per ogni quarto — un video a parte, o la stessa diretta con l'orario di inizio. Mostrato nella pagina della partita e in quella per i genitori.",
+    "videoFor": "Video del quarto {quarter}",
+    "videoPlaceholder": "Q{quarter} — youtube.com/… o youtu.be/…",
+    "videoInvalid": "Questo non è un link YouTube.",
+    "watch": "Guarda"
   },
   "search": {
     "open": "Cerca",

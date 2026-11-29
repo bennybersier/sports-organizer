@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { normalizeYouTubeUrl } from "@/lib/youtube";
+
 import { optionalText, uuidSchema } from "./common";
 
 /**
@@ -27,6 +29,36 @@ const periodsSchema = z
   .optional()
   .transform((value) => (value && value.length > 0 ? value : null));
 
+/**
+ * A YouTube link per quarter, in quarter order; empty boxes are null.
+ *
+ * Optional, and absent means "leave them as they are": the sheet import and
+ * any other caller that knows nothing of videos must not erase them. Each
+ * link is checked and stored in its canonical form here, so a link that is
+ * not YouTube is refused on its own field rather than saved.
+ */
+const periodVideosSchema = z
+  .array(
+    z
+      .string()
+      .nullable()
+      .transform((value, ctx) => {
+        if (value === null || value.trim() === "") return null;
+        const url = normalizeYouTubeUrl(value);
+        if (!url) {
+          ctx.addIssue({ code: "custom", message: "Paste a YouTube link." });
+          return z.NEVER;
+        }
+        return url;
+      }),
+  )
+  .max(8)
+  .optional()
+  // All empty is the same as none: nothing is stored.
+  .transform((value) =>
+    value === undefined ? undefined : value.some((url) => url !== null) ? value : null,
+  );
+
 export const saveResultSchema = z
   .object({
     eventId: uuidSchema,
@@ -36,6 +68,7 @@ export const saveResultSchema = z
     theirScore: scoreSchema.optional(),
     ourPeriods: periodsSchema,
     theirPeriods: periodsSchema,
+    periodVideos: periodVideosSchema,
     notes: optionalText(1000),
   })
   .refine(

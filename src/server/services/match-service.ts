@@ -50,6 +50,8 @@ export interface MatchResultSummary {
   theirScore: number | null;
   ourPeriods: number[] | null;
   theirPeriods: number[] | null;
+  /** A YouTube link per period, aligned with the periods; null where none. */
+  periodVideos: (string | null)[] | null;
   /** Null while the result is PENDING. */
   outcome: Outcome | null;
   notes: string | null;
@@ -62,6 +64,7 @@ function summarise(row: MatchResultRow): MatchResultSummary {
     theirScore: row.their_score,
     ourPeriods: row.our_periods,
     theirPeriods: row.their_periods,
+    periodVideos: row.period_videos,
     outcome:
       row.our_score === null || row.their_score === null
         ? null
@@ -457,6 +460,8 @@ export async function saveResult(
         their_score: pending ? null : input.theirScore,
         our_periods: pending ? null : input.ourPeriods,
         their_periods: pending ? null : input.theirPeriods,
+        // Only when sent: a caller that knows nothing of videos keeps them.
+        ...(input.periodVideos === undefined ? {} : { period_videos: input.periodVideos }),
         notes: input.notes,
         recorded_by: context.user.id,
       },
